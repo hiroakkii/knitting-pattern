@@ -7,37 +7,40 @@
 :root{color-scheme:light dark;--bg:light-dark(#fff,#1d1016);--ink:light-dark(#2a1019,#f8e9ee);--band:light-dark(#a8174a,#5e0f2c);--soft:light-dark(#fbe9ef,#34161f);--line:light-dark(#d9b3c0,#6b3a4a);--key:light-dark(#a8174a,#ff8fb0);--now:#ffc629;--sub:light-dark(#6d4653,#d3aab7);--focus:light-dark(#2a1019,#ffc629)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif;overflow-x:clip}
-h1,h2{font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;line-height:1.2;margin:0}h2{font-size:21px;margin-bottom:10px}
+/* iPhone・iPadの「文字サイズを変更」に合わせる */
+@supports (font:-apple-system-body){@media(hover:none) and (pointer:coarse){html{font:-apple-system-body}body{--body:1rem}}}
+body{margin:0;background:var(--bg);color:var(--ink);font:var(--body,1.0625rem)/1.6 "Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif;overflow-x:clip}
+h1,h2{font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;line-height:1.2;margin:0}h2{font-size:1.3125rem;margin-bottom:10px}
 .band{padding-inline:max(16px,3vw)}.in{max-width:1640px;margin:auto}
 button,select{font:inherit;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:6px 14px;max-width:100%}
 button{cursor:pointer;font-weight:700}button:disabled{opacity:.45}
 :focus-visible{outline:3px solid var(--focus);outline-offset:2px}#chartbox:focus-visible{outline-offset:-3px}
-header,.ptop,#kbar{--focus:#ffc629}.now,.pbar{--focus:#2a1019}
+header,.ptop,#kbar{--focus:#ffc629}.now{--focus:#2a1019}
 .scroll{overflow-x:auto}p{margin:0 0 10px}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <style>
 header{background:var(--band);color:#fff;padding-block:18px 16px}
-header h1{font-size:clamp(22px,3.2vw,32px)}.htop{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;justify-content:space-between;margin-bottom:12px}.tools{position:relative}#menuB{display:none}#more{display:flex;flex-wrap:wrap;gap:8px}
-#vbar{background:var(--soft);padding-block:8px}#vbar .in{display:flex;gap:8px 16px;align-items:center}#vbar label{display:flex;gap:8px;align-items:center;font-size:14px}#vbar select{font-size:16px}#toKnit{margin-left:auto;flex:none;background:var(--now);color:#2a1019;border-color:#2a1019}
-@media(max-width:820px){#menuB{display:block}#more{display:none;position:absolute;right:0;top:calc(100% + 6px);z-index:5;width:max-content;min-width:200px;padding:6px;background:var(--bg);border:1px solid var(--line);border-radius:14px;box-shadow:0 6px 24px #0006;--focus:light-dark(#2a1019,#ffc629)}#more.open{display:grid;gap:2px}#more button{border:0;text-align:left}}
-@media(max-width:600px){header{padding-block:10px 12px}header h1{font-size:18px}.htop{gap:6px 10px;margin-bottom:6px}#menuB{padding:6px 12px;font-size:15px}header .ctl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}header .ctl select{width:100%}
+header h1{font-size:clamp(1.375rem,3.2vw,2rem)}.htop{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;justify-content:space-between;margin-bottom:12px}.tools{position:relative}#menuB{display:none}#more{display:flex;flex-wrap:wrap;gap:8px}
+#vbar{background:var(--soft);padding-block:8px}#vbar .in{display:flex;gap:8px 16px;align-items:center}#vbar label{display:flex;gap:8px;align-items:center;font-size:0.875rem}#vbar select{font-size:1rem}#toKnit{margin-left:auto;flex:none;background:var(--ink);color:var(--bg);border-color:var(--ink)}
+@media(max-width:51.25em){#menuB{display:block}#more{display:none;position:absolute;right:0;top:calc(100% + 6px);z-index:5;width:max-content;min-width:200px;padding:6px;background:var(--bg);border:1px solid var(--line);border-radius:14px;box-shadow:0 6px 24px #0006;--focus:light-dark(#2a1019,#ffc629)}#more.open{display:grid;gap:2px}#more button{border:0;text-align:left}}
+@media(max-width:37.5em){header{padding-block:10px 12px}header h1{font-size:1.125rem}.htop{gap:6px 10px;margin-bottom:6px}#menuB{padding:6px 12px;font-size:0.9375rem}header .ctl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}header .ctl select{width:100%}
 #vbar .in{gap:8px}#vbar .vl{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}#vbar label:first-child{flex:1}#vbar label:first-child select{width:100%}#vbar select{padding-inline:8px}#toKnit{padding-inline:10px}}
 #kbar{display:none;background:var(--band);color:#fff;padding:8px max(12px,2vw);gap:10px;align-items:center}#kbar b{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#kbar button{min-width:48px}
 .kn{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}.kn>header,.kn>#vbar,.kn>main{display:none}.kn>#kbar{display:flex}.kn>#chartbox{flex:1;min-height:0;height:auto!important}
-.kn .now .in{grid-template-columns:minmax(90px,1fr) minmax(0,3fr) minmax(130px,1.4fr)}.kn .now button{min-height:68px;font-size:19px}.kn #next{background:#2a1019;color:#fff}.kn .now b{font-size:21px}.kn #runs{font-size:18px;max-height:5.2em}
-@media(orientation:landscape) and (max-height:500px){.kn{display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr) minmax(230px,36%)}.kn>#kbar{grid-column:1/-1;padding-block:4px}.kn>#chartbox{height:100%!important}
-.kn>.now{padding:10px 12px;min-height:0}.kn .now .in{height:100%;grid-template:minmax(0,1fr) auto/auto minmax(0,1fr);gap:8px}.kn .now .in div{grid-column:1/-1;order:-1;height:100%;overflow:auto;align-self:start}.kn #runs{max-height:none;overflow:visible}.kn .now b{font-size:18px}.kn .now button{min-height:60px;padding-inline:10px;font-size:17px;white-space:nowrap}}
-.ctl{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:end}.ctl label{display:grid;gap:3px;font-size:14px}
+.kn .now .in{grid-template-columns:minmax(90px,1fr) minmax(0,3fr) minmax(130px,1.4fr)}.kn .now button{min-height:68px;font-size:1.1875rem}.kn #next{background:#2a1019;color:#fff}.kn .now b{font-size:1.3125rem}.kn #runs{font-size:1.125rem;max-height:none;overflow:visible}.kn .now .in>div{max-height:min(13em,40vh);overflow:auto}.kn #rowT{line-height:1.3}.kn #prev{white-space:nowrap;min-width:116px}
+@media(orientation:landscape) and (max-height:500px){.kn{display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1fr) minmax(230px,42%)}.kn #runs{font-size:1rem}.kn #runs button{min-height:32px;padding-inline:7px;margin:0 4px 4px 0}.kn #prev{min-width:0}.kn>#kbar{grid-column:1/-1;padding-block:4px}.kn>#chartbox{height:100%!important}
+.kn>.now{padding:10px 12px;min-height:0}.kn .now .in{height:100%;grid-template:minmax(0,1fr) auto/auto minmax(0,1fr);gap:8px}.kn .now .in>div{grid-column:1/-1;order:-1;height:100%;max-height:none;align-self:start}.kn .now b{font-size:1.125rem}.kn .now button{min-height:60px;padding-inline:10px;font-size:1.0625rem;white-space:nowrap}}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:end}.ctl label{display:grid;gap:3px;font-size:0.875rem}.ctl select,.ctl input{font-size:1rem}
 #chartbox{position:relative;height:54vh;touch-action:pan-x pan-y;overflow:auto;background:light-dark(#f3dfe6,#2a141c);overscroll-behavior:contain}
 #toast{position:fixed;z-index:6;top:12px;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 24px);display:flex;gap:12px;align-items:center;background:#2a1019;color:#fff;border-radius:14px;padding:6px 6px 6px 16px;box-shadow:0 4px 18px #0007;--focus:#ffc629}#toast:not(.on),.pr #toast{visibility:hidden}.kn #toast{top:66px}#toast button{color:#2a1019;background:#fff;border:0;flex:none}
 #cv{position:sticky;left:0;top:0;display:block}
 .now{background:var(--now);color:#2a1019;padding-block:12px}
 .now .in{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center}
 .now button{background:#fff;color:#2a1019;border-color:#2a1019;min-width:60px}
-.now b{font-size:19px}@media(max-width:600px){.now .in{grid-template-columns:1fr 1fr}.now .in div{grid-column:1/-1;order:-1}.kn .now .in{grid-template-columns:1fr 2fr}}#runs{margin:2px 0 0;overflow-wrap:anywhere;max-height:8em;overflow:auto}
+.now b{font-size:1.1875rem}@media(max-width:37.5em){.now .in{grid-template-columns:1fr 1fr}.now .in div{grid-column:1/-1;order:-1}.kn .now .in{grid-template-columns:auto minmax(0,1fr)}}#rowT span{display:inline-block;margin-right:1em}#runs button{min-height:36px;min-width:36px;font-size:inherit;font-weight:400;line-height:1.3;padding:2px 9px;margin:0 5px 5px 0;background:#ffe08a;color:#2a1019;border:1px solid #8a6500;vertical-align:middle}#runs button[aria-pressed=true]{background:#2a1019;color:#fff}#runs button:focus-visible{outline-offset:-3px}#runs button[aria-pressed=true]:focus-visible{outline-color:#ffc629}
+#runs{margin:4px 0 0;overflow-wrap:anywhere;max-height:8em;overflow:auto}
 </style>
 <header class="band"><div class="in"><div class="htop"><h1>文章パターン編み図メーカー</h1><div class="tools"><button id="menuB" aria-expanded="false" aria-controls="more">ゲージ・印刷</button><div id="more">
 <button id="toPrint">A4で印刷</button>
@@ -54,17 +57,17 @@ header h1{font-size:clamp(22px,3.2vw,32px)}.htop{display:flex;flex-wrap:wrap;gap
 <div id="kbar"><button id="k-back">閉じる</button><b id="k-name"></b><button id="k-out" aria-label="縮小">−</button><button id="k-in" aria-label="拡大">＋</button></div>
 <div id="chartbox" tabindex="0" role="img" aria-label="編み図"><canvas id="cv"></canvas><div id="sp"></div></div>
 <div id="toast" role="status"><span id="toastT"></span><button id="toastB" hidden></button></div>
-<section class="now band" aria-live="polite"><div class="in"><button id="prev">前の段</button><div><b id="rowT"></b><p id="runs"></p></div><button id="next">次の段</button></div></section>
+<section class="now band" aria-live="polite"><div class="in"><button id="prev">前の段</button><div><b id="rowT"></b><p id="runs" role="group" aria-label="今の段の指示。押すと図の位置を示します"></p></div><button id="next">次の段</button></div></section>
 <style>
 main{padding-block:28px 40px}.two{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:32px}
-@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
-textarea{width:100%;height:380px;font:16px/1.6 ui-monospace,Menlo,monospace;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--soft);color:var(--ink);resize:vertical}
+@media(max-width:51.25em){.two{grid-template-columns:minmax(0,1fr)}}
+textarea{width:100%;height:380px;font:1rem/1.6 ui-monospace,Menlo,monospace;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--soft);color:var(--ink);resize:vertical}
 .rs{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}#undo{border-color:var(--key);color:var(--key)}
-#leg{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px 16px;padding:0;margin:0 0 26px;list-style:none}#leg li{display:flex;gap:10px;align-items:center;font-size:15px}#leg canvas{flex:none}
-#msg{padding:0;margin:0 0 26px;list-style:none}#msg li{padding:8px 0;border-bottom:1px solid var(--line)}#msg .bad{color:var(--key);font-weight:700}#msg button{min-height:44px;margin-left:8px;padding:2px 10px;font-size:14px}
+#leg{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px 16px;padding:0;margin:0 0 26px;list-style:none}#leg li{display:flex;gap:10px;align-items:center;font-size:0.9375rem}#leg canvas{flex:none}
+#msg{padding:0;margin:0 0 26px;list-style:none}#msg li{padding:8px 0;border-bottom:1px solid var(--line)}#msg .bad{color:var(--key);font-weight:700}#msg button{min-height:44px;margin-left:8px;padding:2px 10px;font-size:0.875rem}
 table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:8px;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left}tr.on{background:var(--soft);font-weight:700}
-summary{cursor:pointer;font-weight:700;padding:10px 0}dl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:6px 14px;font-size:15px;margin:0}dt{font-family:ui-monospace,Menlo,monospace}dd{margin:0}
-.sub{color:var(--sub);font-size:15px}
+summary{cursor:pointer;font-weight:700;padding:10px 0}dl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:6px 14px;font-size:0.9375rem;margin:0}dt{font-family:ui-monospace,Menlo,monospace}dd{margin:0}
+.sub{color:var(--sub);font-size:0.9375rem}
 </style>
 <main class="band"><div class="in two">
 <div><h2>文章パターン</h2><p class="sub">1段の指示を1行に書いてください。書き換えると編み図もすぐ変わります。「#」で始まる行は無視します。</p>
@@ -90,40 +93,34 @@ summary{cursor:pointer;font-weight:700;padding:10px 0}dl{display:grid;grid-templ
 </div></main>
 <style>
 #pv{display:none}.pr #pv{display:block}.pr>header,.pr>#vbar,.pr>#chartbox,.pr>.now,.pr>main{display:none}
-.ptop{background:var(--band);color:#fff;padding-block:14px 16px}.ptop h1{font-size:26px;margin:10px 0 2px}.ptop p{margin:0 0 12px}
-.ptop input[type=number]{font:inherit;width:84px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:6px 10px}
-.pbar{position:sticky;top:0;z-index:2;background:var(--now);color:#2a1019;padding-block:10px}.pbar .in{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center}.pbar button{background:#2a1019;color:#fff;border:0}.pbar b{font-size:19px}#p-note{margin:0;flex:1 1 260px;font-size:15px}
-#gridp{padding-block:20px 6px}#gridp input[type=number]{font-family:inherit;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:6px 10px}#real{padding-block:20px 24px}.gz{display:flex;flex-wrap:wrap;gap:14px}.gz fieldset{border:2px solid var(--line);border-radius:12px;padding:8px 16px 14px;margin:0;display:flex;gap:16px}.gz .my{border-color:var(--key)}.gz legend{font-weight:700;padding:0 6px}.gz label{font-size:18px;display:flex;align-items:center;gap:6px}.gz input{width:92px;font-size:22px;font-weight:700}
-#real input[type=number]{font-family:inherit;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:6px 10px}.gc input{font-size:16px;width:120px}
+.ptop{background:var(--band);color:#fff;padding-block:14px 16px}.ptop h1{font-size:1.625rem;margin:10px 0 2px}.ptop p{margin:0 0 12px}
+#pset{padding-block:18px 22px}#pset input[type=number]{font:inherit;width:84px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:6px 10px}
+.pbar{position:sticky;top:0;z-index:2;background:var(--soft);border-block:1px solid var(--line);padding-block:10px}.pbar .in{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center}.pbar button{background:var(--ink);color:var(--bg);border:0}.pbar b{font-size:1.1875rem}#p-note{margin:0;flex:1 1 260px;font-size:0.9375rem}
+#gridp{padding-block:20px 6px}#gridp input[type=number]{font-family:inherit;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:6px 10px}#real{padding-block:20px 24px}.gz{display:flex;flex-wrap:wrap;gap:14px}.gz fieldset{border:2px solid var(--line);border-radius:12px;padding:8px 16px 14px;margin:0;display:flex;gap:16px}.gz .my{border-color:var(--key)}.gz legend{font-weight:700;padding:0 6px}.gz label{font-size:1.125rem;display:flex;align-items:center;gap:6px}.gz input{width:92px;font-size:1.375rem;font-weight:700}
+#real input[type=number]{font-family:inherit;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:6px 10px}.gc input{font-size:1rem;width:120px}
 .gc{margin:14px 0 22px}.gp{display:flex;flex-wrap:wrap;gap:4px 22px;margin-bottom:20px}.gp label{display:flex;gap:9px;align-items:center;min-height:44px}.gp input{width:22px;height:22px;accent-color:#a8174a}
-#g-tab td,#g-tab th{white-space:nowrap}#g-tab td:nth-child(3){color:var(--key);font-weight:700}#g-text{margin-top:18px;grid-template-columns:minmax(0,1fr) minmax(0,3fr)}#g-text dt{font:inherit;font-weight:700}#g-text dd{overflow-wrap:anywhere}#g-warn{color:var(--key);font-weight:700;margin-top:12px}
-@media(max-width:600px){#g-text{grid-template-columns:minmax(0,1fr)}#g-tab td,#g-tab th{padding:7px 5px;white-space:normal}#g-tab th{white-space:nowrap}#g-tab td:nth-child(n+4),#g-tab th:nth-child(n+4){display:none}#g-tab small{display:block!important}}#g-tab small{display:none;font-weight:400;color:var(--sub);font-size:13px}
+#g-tab td,#g-tab th{white-space:nowrap}#g-tab td:nth-child(3){color:var(--key);font-weight:700}#g-text{margin-top:18px;grid-template-columns:minmax(0,1fr) minmax(0,3fr)}#g-text dt{font:inherit;font-weight:700}#g-text dd{overflow-wrap:anywhere}#real .gh{margin-top:26px}#g-warn{color:var(--key);font-weight:700;margin-top:12px}
+@media(max-width:37.5em){#g-text{grid-template-columns:minmax(0,1fr)}#g-tab td,#g-tab th{padding:7px 5px;white-space:normal}#g-tab th{white-space:nowrap}#g-tab td:nth-child(n+4),#g-tab th:nth-child(n+4){display:none}#g-tab small{display:block!important}}#g-tab small{display:none;font-weight:400;color:var(--sub);font-size:0.8125rem}
 .desk{background:light-dark(#f3dfe6,#2a141c);padding-block:22px 48px}
 #pages{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr));gap:26px;align-items:start}
 #pages .sheet{background:#fff;box-shadow:0 2px 10px #0004}#pages canvas{display:block;width:100%;height:auto}#pages .no .sheet{opacity:.3}
-#pages label{display:flex;gap:10px;align-items:center;min-height:44px;font-size:15px}#pages input{width:22px;height:22px;accent-color:#a8174a;flex:none}
+#pages label{display:flex;gap:10px;align-items:center;min-height:44px;font-size:0.9375rem}#pages input{width:22px;height:22px;accent-color:#a8174a;flex:none}
 </style>
 <div id="pv"><div class="ptop band"><div class="in"><button id="p-back">編み図に戻る</button><h1 id="p-h">A4印刷プレビュー</h1><p id="p-title"></p>
 <div class="ctl">
 <label>印刷のしかた<select id="p-mode"><option value="a4">A4に分割（記号を見やすく）</option><option value="real">実寸の方眼（ゲージに合わせる）</option><option value="grid">方眼用紙（白紙）</option></select></label>
-<label id="l-dir">用紙の向き<select id="p-dir"><option value="auto" id="p-auto" hidden>枚数が少ない向き</option><option value="l">横</option><option value="p">縦</option></select></label>
-<label class="a4">1マスの大きさ<select id="p-mm"><option value="0">1枚に収める</option><option value="3">約3mm</option><option value="4">約4mm</option><option value="5">約5mm</option><option value="6">約6mm</option><option value="8">約8mm</option></select></label>
-<label id="l-bw">色<select id="p-bw"><option value="0">カラー</option><option value="1">白黒</option></select></label>
-<label id="l-cover">表紙<select id="p-cover"><option value="1">付ける</option><option value="0">付けない</option></select></label>
-<label class="a4">始めの段<input id="p-from" type="number" min="1" inputmode="numeric"></label>
-<label class="a4">終わりの段<input id="p-to" type="number" min="1" inputmode="numeric"></label>
 </div></div></div>
 <section id="real" class="band" hidden><div class="in">
 <div class="gz"><fieldset><legend>パターンのゲージ（10cm）</legend><label><input id="g-ps" type="number" min="4" max="80" step="0.5" inputmode="decimal">目</label><label><input id="g-pr" type="number" min="4" max="99" step="0.5" inputmode="decimal">段</label></fieldset>
 <fieldset class="my"><legend>自分のゲージ（10cm）</legend><label><input id="g-ms" type="number" min="4" max="80" step="0.5" inputmode="decimal">目</label><label><input id="g-mr" type="number" min="4" max="99" step="0.5" inputmode="decimal">段</label></fieldset></div>
 <p id="g-same" class="sub"></p>
+<div class="ctl gc"><label>増し目の段<select id="g-even"><option value="0">1段単位で割り出す</option><option value="1">偶数段ごとにそろえる</option></select></label></div>
+<h2>割り出し結果</h2><div class="scroll"><table id="g-tab"><thead><tr><th>箇所</th><th>パターン</th><th>自分のゲージ</th><th>元の寸法</th><th>割り出し後</th></tr></thead><tbody></tbody></table></div>
+<dl id="g-text"></dl><p id="g-warn"></p>
+<h2 class="gh">印刷する部分</h2><div id="g-parts" class="gp"></div>
 <div class="ctl gc"><label>方眼<select id="g-grid"><option value="my">自分のゲージ（割り出し後）</option><option value="pat">パターンのゲージ（元の編み図）</option></select></label>
 <label>元の形の線<select id="g-line"><option value="1">重ねる</option><option value="0">重ねない</option></select></label>
-<label>増し目の段<select id="g-even"><option value="0">1段単位で割り出す</option><option value="1">偶数段ごとにそろえる</option></select></label>
-<label>10cm目盛りの実測（cm）<input id="g-fix" type="number" min="8" max="12" step="0.05" inputmode="decimal"></label></div>
-<h2>印刷する部分</h2><div id="g-parts" class="gp"></div>
-<h2>割り出し結果</h2><div class="scroll"><table id="g-tab"><thead><tr><th>箇所</th><th>パターン</th><th>自分のゲージ</th><th>元の寸法</th><th>割り出し後</th></tr></thead><tbody></tbody></table></div>
-<dl id="g-text"></dl><p id="g-warn"></p></div></section>
+<label>10cm目盛りの実測（cm）<input id="g-fix" type="number" min="8" max="12" step="0.05" inputmode="decimal"></label></div></div></section>
 <section id="gridp" class="band" hidden><div class="in">
 <div class="gz"><fieldset class="my"><legend>ゲージ（10cm）</legend><label><input id="q-ms" type="number" min="4" max="80" step="0.5" inputmode="decimal">目</label><label><input id="q-mr" type="number" min="4" max="99" step="0.5" inputmode="decimal">段</label></fieldset></div>
 <p id="q-info" class="sub"></p>
@@ -133,6 +130,14 @@ summary{cursor:pointer;font-weight:700;padding:10px 0}dl{display:grid;grid-templ
 <label>目と段の番号<select id="q-num"><option value="1">付ける</option><option value="0">付けない</option></select></label>
 <label>線の色<select id="q-col"><option value="red">赤</option><option value="blue">青</option><option value="gray">グレー</option></select></label>
 <label>10cm目盛りの実測（cm）<input id="q-fix" type="number" min="8" max="12" step="0.05" inputmode="decimal"></label></div></div></section>
+<section id="pset" class="band"><div class="in"><h2>印刷設定</h2><div class="ctl">
+<label id="l-dir">用紙の向き<select id="p-dir"><option value="auto" id="p-auto" hidden>枚数が少ない向き</option><option value="l">横</option><option value="p">縦</option></select></label>
+<label class="a4">1マスの大きさ<select id="p-mm"><option value="0">1枚に収める</option><option value="3">約3mm</option><option value="4">約4mm</option><option value="5">約5mm</option><option value="6">約6mm</option><option value="8">約8mm</option></select></label>
+<label id="l-bw">色<select id="p-bw"><option value="0">カラー</option><option value="1">白黒</option></select></label>
+<label id="l-cover">表紙<select id="p-cover"><option value="1">付ける</option><option value="0">付けない</option></select></label>
+<label class="a4">始めの段<input id="p-from" type="number" min="1" inputmode="numeric"></label>
+<label class="a4">終わりの段<input id="p-to" type="number" min="1" inputmode="numeric"></label>
+</div></div></section>
 <div class="pbar band"><div class="in"><b id="p-sum"></b><button id="p-save" disabled>印刷用PDFを保存</button><p id="p-note" aria-live="polite">PDFを開き、倍率「100%」で印刷してください。</p></div></div>
 <div class="desk band"><div class="in"><ul id="pages"></ul></div></div></div>
 <script src="engine.js"></script><script src="samples.js"></script>
@@ -140,7 +145,7 @@ summary{cursor:pointer;font-weight:700;padding:10px 0}dl{display:grid;grid-templ
 {
 const $=i=>document.getElementById(i),KEY='knit-chart-1';
 SAMPLES.own={name:'自分のパターン',text:'# ここに文章パターンを貼り付けてください\nCast on 24 stitches\nRow 1 (RS): *k2, p2; rep from * to end\nRow 2 (WS): *k2, p2; rep from * to end\nWork rows 1-2 a total of 4 times\n'};
-let st={pat:'raglan',size:0,cell:0,center:{raglan:1,yoke:1},row:{},texts:{},print:{mode:'a4',dir:'l',mm:4,bw:0,cover:1,from:0,to:0},g:{ps:16,pr:20,ms:16,mr:20,even:0,grid:'my',line:1,fix:10},q:{size:'page',n:60,m:60,bold:5,num:1,col:'red'}},R=null,timer,order=[],pos=new Map(),drawQ=0,bw=0,usedL=[];
+let st={pat:'raglan',size:0,cell:0,center:{raglan:1,yoke:1},row:{},texts:{},print:{mode:'a4',dir:'l',mm:4,bw:0,cover:1,from:0,to:0},g:{ps:16,pr:20,ms:16,mr:20,even:0,grid:'my',line:1,fix:10},q:{size:'page',n:60,m:60,bold:5,num:1,col:'red'}},R=null,timer,order=[],pos=new Map(),drawQ=0,bw=0,usedL=[],sel=null; // sel：図で示している目（列の番号）
 const NAME={k:'表目',p:'裏目',ds:'引き返しの目（DS）。次に編むとき2本を一緒に編む',m1l:'左ねじり増し目 M1L',m1r:'右ねじり増し目 M1R',m1lp:'左ねじり増し目・裏目 M1Lp',m1rp:'右ねじり増し目・裏目 M1Rp',yo:'かけ目',k2tog:'左上2目一度 k2tog',ssk:'右上2目一度 ssk',p2tog:'左上2目一度・裏目 p2tog',ssp:'右上2目一度・裏目 ssp',sk2p:'右上3目一度 sk2p',k3tog:'左上3目一度 k3tog',cdd:'中上3目一度 cdd',ktbl:'ねじり目',ptbl:'ねじり目・裏目',sl:'すべり目',kfb:'kfbで増えた目',cabf:'右上交差 CnF',cabb:'左上交差 CnB',hold:'休み目（別糸に移す）',co:'巻き増し目など（段の途中の作り目）',none:'目のない部分',un:'この段では編まない目'};
 const RUN={k:'表',p:'裏',sl:'すべり目',sm:'｜',rm:'（マーカーを外す）',pm:'（マーカーを入れる）',m1l:'M1L',m1r:'M1R',m1lp:'M1Lp',m1rp:'M1Rp',yo:'かけ目',hold:'休み目',co:'作り目',ktbl:'ねじり目'};
 const INCS='m1l m1r m1lp m1rp yo kfb co'.split(' ');
@@ -169,7 +174,7 @@ function cable(g,x,y,w,c,f){const h=w/2;g.strokeStyle='#2a1019';g.lineWidth=Math
   for(let i=0;i<a;i++){const o=(i+.5)*c;li(o,h+o,f=='f');li(h+o,o,f!='f')}}
 function setOrder(){order=R.cols.slice();if(st.center[st.pat]&&R.castOn){const k=order.indexOf(Math.floor(R.castOn/2));order=order.slice(k).concat(order.slice(0,k))}pos=new Map(order.map((c,i)=>[c,i]))}
 let GUT=74;const TOP=8; // GUTは段番号の欄の幅。スマホでは桁数に合わせて細くする
-function cellSize(){const b=$('chartbox');GUT=innerWidth<=600?44+8*String(R.rows.length).length:74;return st.cell||Math.max(.2,Math.min(30,(b.clientWidth-GUT)/Math.max(1,order.length),(maxH()-28)/Math.max(1,R.rows.length)))}
+function cellSize(){const b=$('chartbox');GUT=matchMedia('(max-width:37.5em)').matches?44+8*String(R.rows.length).length:74;return st.cell||Math.max(.2,Math.min(30,(b.clientWidth-GUT)/Math.max(1,order.length),(maxH()-28)/Math.max(1,R.rows.length)))}
 const knit=()=>document.body.classList.contains('kn');
 // 編み図に使える高さ。画面の大きさに合わせる
 function maxH(){return knit()?$('chartbox').clientHeight:innerWidth<700?Math.max(260,innerHeight*.54):Math.max(300,innerHeight-document.querySelector('header').offsetHeight-$('vbar').offsetHeight-92)}
@@ -196,10 +201,14 @@ function paint1(g,c,ox,oy,W,H,cur,o){
     g.strokeStyle=bw?'#000':'#a8174a';g.lineWidth=Math.max(1,c/9);g.beginPath();for(const id of w.marks){const x=X(pos.get(id))+c;g.moveTo(x,y);g.lineTo(x,y+c)}g.stroke();
   }
   if(st.center[st.pat]&&R.cols.length){const x=X(pos.get(R.cols[0]))+c;g.strokeStyle='#0a7f88';g.lineWidth=2;g.beginPath();g.moveTo(x,TOP-oy);g.lineTo(x,TOP+m*c-oy);g.stroke()}
-  if(cur!=null&&R.rows[cur]){const y=TOP+(m-1-cur)*c-oy;g.strokeStyle='#e39a00';g.lineWidth=3;g.strokeRect(-ox,y,full,c)}
+  if(cur!=null&&R.rows[cur]){const y=TOP+(m-1-cur)*c-oy;
+    // 編み終えた段は薄くし、今の段は濃い線と黄色の線で囲む
+    if(cur){g.fillStyle='rgba(255,255,255,.55)';g.fillRect(-ox,y+c,full,cur*c)}
+    if(sel){g.fillStyle='rgba(255,198,41,.5)';for(const id of sel)g.fillRect(X(pos.get(id)),y,c,c)}
+    g.strokeStyle='#2a1019';g.lineWidth=5;g.strokeRect(-ox,y,full,c);g.strokeStyle='#ffc629';g.lineWidth=2;g.strokeRect(-ox,y,full,c)}
   if(o.print)return;
   // 段番号
-  const gx=Math.min(W-GUT,full-ox);g.fillStyle='#a8174a';g.fillRect(gx,0,GUT,H);g.textBaseline='middle';g.textAlign='left';const fs=Math.min(14,Math.max(11,c*.8));g.font=fs+'px sans-serif';const step=[1,2,5,10,20,50].find(k=>k*c>=fs+1)||50;
+  const gx=Math.min(W-GUT,full-ox);g.fillStyle=cur==null?'#a8174a':getComputedStyle(document.querySelector('header')).backgroundColor;g.fillRect(gx,0,GUT,H);g.textBaseline='middle';g.textAlign='left';const fs=Math.min(14,Math.max(11,c*.8));g.font=fs+'px sans-serif';const step=[1,2,5,10,20,50].find(k=>k*c>=fs+1)||50;
   for(let r=r0;r<=r1;r++){const y=TOP+(m-1-r)*c-oy+c/2;if(r==cur){g.fillStyle='#ffc629';g.fillRect(gx,y-Math.max(c,18)/2,GUT,Math.max(c,18))}
     else if((r+1)%step&&r)continue;else if(cur!=null&&Math.abs(r-cur)*c<17)continue;
     g.fillStyle=r==cur?'#2a1019':'#fff';g.fillText((R.rows[r].ws?'→ ':'← ')+(r+1)+'段',gx+8,y)}
@@ -214,10 +223,18 @@ const curRow=()=>Math.max(0,Math.min(R.rows.length-1,st.row[st.pat]||0));
 function reveal(first){const b=$('chartbox'),c=cellSize(),r=curRow(),y=TOP+(R.rows.length-1-r)*c;draw();
   if(first||y<b.scrollTop+20||y+c>b.scrollTop+b.clientHeight-20)b.scrollTop=y-b.clientHeight*.6;
   if(first)b.scrollLeft=st.center[st.pat]?(order.length*c+GUT-b.clientWidth)/2:1e6;redraw()}
-function showRow(){const w=R.rows[curRow()];$('prev').disabled=!w||curRow()==0;$('next').disabled=!w||curRow()==R.rows.length-1;
+function showRow(){sel=null;const w=R.rows[curRow()];$('prev').disabled=!w||curRow()==0;$('next').disabled=!w||curRow()==R.rows.length-1;
   if(!w){$('rowT').textContent='編み図にする段がまだありません';$('runs').textContent='';return}
-  $('rowT').textContent=`${curRow()+1}段目 / 全${R.rows.length}段（${w.label}${w.ws?'・裏を見て編む':''}）　編み終わり ${w.count}目`;
-  $('runs').textContent=w.runs.map(q=>{const cb=/^c(\d+)([fb])$/.exec(q.s);return cb?`C${cb[1]}${cb[2].toUpperCase()}${q.n>1?'×'+q.n:''}`:RUN[q.s]?RUN[q.s]+(/^(sm|rm|pm)$/.test(q.s)||q.n==1&&q.s.length>1?'':q.n):q.s+(q.n>1?'×'+q.n:'')}).join('、').replace(/、?｜、?/g,' ｜ ')+(w.turned?'、ここで引き返す':'')}
+  $('rowT').replaceChildren(...[`${curRow()+1}段目 / 全${R.rows.length}段（${w.label}${w.ws?'・裏を見て編む':''}）`,`編み終わり ${w.count}目`].map(t=>{const e=document.createElement('span');e.textContent=t;return e}));
+  const word=q=>{const cb=/^c(\d+)([fb])$/.exec(q.s);return cb?`C${cb[1]}${cb[2].toUpperCase()}${q.n>1?'×'+q.n:''}`:RUN[q.s]?RUN[q.s]+(/^(rm|pm)$/.test(q.s)||q.n==1&&q.s.length>1?'':q.n):q.s+(q.n>1?'×'+q.n:'')};
+  // マーカーごとに区切る。マーカーがない段は4つずつ
+  const ids=[...w.cells.keys()],mk=w.runs.some(q=>q.s=='sm'),gs=[[]];w.runs.forEach(q=>{if(q.s=='sm')gs.push([]);else{if(!mk&&gs[gs.length-1].length==4)gs.push([]);gs[gs.length-1].push(q)}});
+  $('runs').replaceChildren(...gs.filter(g=>g.length).map(g=>{const b=document.createElement('button'),z=g[g.length-1],cs=ids.slice(g[0].at,z.at+z.w);b.textContent=g.map(word).join('、');b.setAttribute('aria-pressed','false');b.onclick=()=>pickSeg(b,cs);return b}),...(w.turned?['ここで引き返す']:[]))}
+// 指示のひと区切りを押すと、図のその位置を示す
+function pickSeg(b,cs){const on=b.getAttribute('aria-pressed')!='true';for(const e of $('runs').querySelectorAll('button'))e.setAttribute('aria-pressed',e==b&&on);sel=on&&cs.length?cs:null;
+  if(sel){const x=$('chartbox'),c=cellSize(),n=order.length,v=x.clientWidth-GUT,p=cs.map(i=>(n-1-pos.get(i))*c),lo=Math.min(...p),hi=Math.max(...p)+c;
+    x.scrollLeft=hi-lo<=v?(lo+hi-v)/2:R.rows[curRow()].ws?p[0]-c:p[0]+2*c-v;reveal()}
+  redraw()}
 function icon(g,k,s,mono){bw=mono||0;const cb=/^cab/.test(k),w=cb?s*2:s,u=s/28;g.save();g.scale(u,u);g.fillStyle=k=='none'?(bw?'#c4c4c4':'#b9a6ad'):k=='un'?(bw?'#fff':'#efe9eb'):fill(cb?'cab':k);g.fillRect(0,0,w/u,28);
   if(cb)cable(g,0,0,56,28,k[3]);else if(k=='un'){g.fillStyle='#8d767f';g.beginPath();g.arc(14,14,2,0,7);g.fill()}else if(k!='none')sym(g,{s:k},0,0,28);g.strokeStyle=bw?'#777':'#cbb3bc';g.lineWidth=1;g.strokeRect(.5,.5,w/u-1,27);g.restore();bw=0}
 // 長方形のマス1つ（実寸方眼用）
@@ -243,7 +260,7 @@ function calc(first){
   $('memo').hidden=!R.memo.length;$('mm').replaceChildren(...R.memo.map(m=>li(m.text)));
   showRow();reveal(first);save()}
 const castOn=(t,i)=>{const m=/cast on\s*(\d+)((?:\s*\(\s*\d[\d,\s]*\))*)/i.exec(t);if(!m)return 0;const v=[m[1],...(m[2].match(/\d+/g)||[])];return v[Math.min(i,v.length-1)]};
-function jump(l){const a=$('txt').value.split('\n'),s=a.slice(0,l-1).join('\n').length+(l>1?1:0);$('txt').focus();$('txt').setSelectionRange(s,s+a[l-1].length);$('txt').scrollTop=(l-3)*25}
+function jump(l){const a=$('txt').value.split('\n'),s=a.slice(0,l-1).join('\n').length+(l>1?1:0);$('txt').focus();$('txt').setSelectionRange(s,s+a[l-1].length);$('txt').scrollTop=(l-3)*parseFloat(getComputedStyle($('txt')).lineHeight)}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch{}}
 const undo={},rsUI=()=>{$('reset').disabled=st.texts[st.pat]==null||st.texts[st.pat]==SAMPLES[st.pat].text;$('undo').hidden=!undo[st.pat]};
 function load(){hush();rsUI();$('pat').value=st.pat;$('txt').value=st.texts[st.pat]??SAMPLES[st.pat].text;$('center').value=st.center[st.pat]?1:0;showCell();calc(true)}
@@ -279,6 +296,7 @@ function knitRoute(){const on=location.hash=='#knit',was=knit();if(on!=was)hush(
 addEventListener('click',e=>{if(!e.target.closest('.tools'))set(false)});document.querySelector('.tools').addEventListener('keydown',e=>{if(e.key=='Escape'&&m.classList.contains('open')){set(false);b.focus()}});document.querySelector('.tools').addEventListener('focusout',e=>{if(e.relatedTarget&&!e.relatedTarget.closest('.tools'))set(false)})}
 $('toKnit').onclick=()=>{location.hash='knit';knitRoute()};$('k-back').onclick=()=>{location.hash='chart';knitRoute()};
 addEventListener('hashchange',knitRoute);addEventListener('resize',()=>R&&redraw());
+matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>R&&redraw());new MutationObserver(()=>R&&redraw()).observe(document.documentElement,{attributeFilter:['data-theme']});
 const ro=new ResizeObserver(()=>R&&redraw());ro.observe($('chartbox'));
 const start=d=>{let s=d&&d.pat?d:null;if(!s)try{s=JSON.parse(localStorage.getItem(KEY))}catch{}if(s?.pat)st={...st,...s,pat:SAMPLES[s.pat]?s.pat:st.pat,center:{...st.center,...s.center},print:{...st.print,...s.print},g:{...st.g,...s.g},q:{...st.q,...s.q}};load();PR.ready?.();knitRoute()};
 globalThis.PR={get st(){return st},R:()=>R,order:()=>order,used:()=>usedL,name:()=>SAMPLES[st.pat].name,paint,icon,cellR,cabR,NAME,TOP,save,redraw};

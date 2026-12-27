@@ -12,4 +12,11 @@ const t=X.table(K.run(S.raglan.text,0),G(20,28)),v=n=>t.rows.find(r=>r[0]==n)[2]
 assert.equal(v('増減の始め（全体）'),'88目');assert.equal(v('増減部分の段数'),'45段');assert.equal(v('増し目（片側）'),'20回');assert.equal(v('袖を分けた後の身頃'),'168目');
 for(const[k,n,r]of[['lace',25,12],['cable',40,18]]){const R=K.run(S[k].text);assert.deepEqual(R.errs,[]);assert.equal(R.final,n);assert.equal(R.rows.length,r)}
 assert(K.run('Cast on 12, join in the round\nRound 1: k5').errs.length,'残った目を知らせる');
+// 指示のマス数の合計が、その段のマスの数と合う（指示を押して図の位置を示すため）
+const cells=(t,i)=>K.run(t,i).rows.forEach(r=>assert.equal(r.runs.reduce((a,q)=>a+q.w,0),r.cells.size,r.label));
+for(const k in S)for(let i=0;i<K.sizes(S[k].text);i++)cells(S[k].text,i);
+cells('Cast on 12 stitches\nRow 1: kfb, k2tog, yo, ssk, 2/2 LC, k3\nRow 2: p');
+// 輪にする指示だけなら「図にしなかった指示」に出さない。ほかの注意は残す
+const memo=s=>K.run('Cast on 12 stitches'+s+'\nRound 1: k').memo.map(m=>m.text);
+assert.deepEqual(memo(', join in the round'),[]);assert.deepEqual(memo(', join in the round, being careful not to twist'),['join in the round, being careful not to twist']);
 console.log('すべて合格');

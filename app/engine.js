@@ -141,6 +141,8 @@ function run(text,size=0){
     function flushMarker(){while(peek()?.m){flush();i+=D}}
     const ok=exec(tree);flush();
     if(ok&&!turned&&!wrap&&toEdge(false)>0)err(line,`${label}: ${toEdge(false)}目残っています`);
+    // 指示ごとに、この段の何番目のマスから何マス分か（cells は編む順に並ぶ）
+    let at=0;for(const q of runs){const m=/^c(\d+)[fb]$/.exec(q.s);q.at=at;q.w=/^(sm|rm|pm)$/.test(q.s)?0:m?q.n*m[1]:q.s=='kfb'?q.n*2:q.n;at+=q.w}
     cur=i;dir=D;row.count=live();row.live=new Set(seq.filter(e=>!e.m).map(e=>e.c));row.runs=runs;row.turned=turned;
     row.marks=[];seq.forEach((e,j)=>{if(e.m&&seq[j+1])row.marks.push(seq[j+1].c??seq[j+2]?.c)});
     if(d.setup){d.setup=0;row.setup=true;if(d.hide)return}
@@ -151,7 +153,7 @@ function run(text,size=0){
   lines.forEach((raw,ln)=>{
     let s=pick(raw,size).trim();if(!s||s[0]=='#')return;const L=ln+1;let m;
     if(m=/^cast on\s*(\d+)/i.exec(s)){flushPend();const n=+m[1];if(n>1000){err(L,'作り目が多すぎます');return}seq=[];cols.length=0;for(let j=0;j<n;j++){cols.push(next);seq.push({c:next++})}N0=n;dir=1;cur=n;
-      if(/round/i.test(s))cur=0;const r=s.slice(m[0].length).replace(/^\s*(stitches|sts?)?[\s.]*/i,'');if(r)memo.push({line:L,text:r});return}
+      if(/round/i.test(s))cur=0;let r=s.slice(m[0].length).replace(/^\s*(stitches|sts?)?[\s.]*/i,'');r=r.replace(/^[\s,.;]+/,'');if(r&&!/^(?:and\s+)?join(?:ing)?\s+(?:in|for|to work in)\s+the\s+round[\s.]*$/i.test(r))memo.push({line:L,text:r});return}
     if(m=/(?:should (?:now )?have|total:?)\s*(\d+)\s*(?:stitches|sts?)?/i.exec(s)){flushPend();checks.push({line:L,want:+m[1],got:live()});return}
     if(m=/^(?:work|repeat|rep)\s*(?:rounds?|rnds?|rows?)\s*(\d+)\s*(?:(?:and|-|to|&)\s*(\d+))?\D*?(\d+|once|twice)\s*(more\s*)?(?:times?)?/i.exec(s)){
       const a=+m[1],b=+(m[2]||m[1]),n=(NUM[m[3].toLowerCase()]||+m[3])+(m[4]?1:0);
