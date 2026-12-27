@@ -7,6 +7,7 @@
 - `node tests/test.js` … 目数と割り出しのテスト。engine.js / real.js / samples.js を変えたら必ず実行
 - `node build.js` … 単体で動く `dist/編み図メーカー.html` を作る。app/ を変えたら実行（dist は直接編集しない）
 - 動作確認は `app/index.html` をブラウザで開く。外部ライブラリなし（書体だけ Google Fonts）
+- 公開先は GitHub Pages（main の一番上の階層）https://hiroakkii.github.io/knitting-pattern/ 。一番上の `index.html` は `dist/編み図メーカー.html` へ移動するだけの入口。
 
 ## 構成（app/）
 | ファイル | 役割 |
