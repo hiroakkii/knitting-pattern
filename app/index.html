@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><title>文章パターン編み図メーカー</title>
+<meta name="claude:search" content="棒針編みの英文パターンを貼り付けると、記号の編み図に変換するツール。サイズ選択、段ごとの目数チェック、輪編みと平編み、引き返し編み、ラグランの増し目、透かし編み、縄編みに対応。編んでいる段を記録する段カウンターと、編みながら見る全画面表示、2本指の拡大付き。A4に分割した印刷プレビューと印刷用PDFの保存もできる。糸のゲージが違うときの割り出し計算と、実寸方眼の印刷、ゲージどおりの白紙の方眼用紙の印刷に対応。knitting chart maker, written pattern to chart converter.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700&family=Zen+Maru+Gothic:wght@700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1d1016);--ink:light-dark(#2a1019,#f8e9ee);--band:light-dark(#a8174a,#5e0f2c);--soft:light-dark(#fbe9ef,#34161f);--line:light-dark(#d9b3c0,#6b3a4a);--key:light-dark(#a8174a,#ff8fb0);--now:#ffc629;--sub:light-dark(#6d4653,#d3aab7)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif;overflow-x:clip}
+h1,h2{font-family:"Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;line-height:1.2;margin:0}h2{font-size:21px;margin-bottom:10px}
+.band{padding-inline:max(16px,3vw)}.in{max-width:1640px;margin:auto}
+button,select{font:inherit;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:6px 14px;max-width:100%}
+button{cursor:pointer;font-weight:700}button:disabled{opacity:.45}
+:focus-visible{outline:3px solid var(--now);outline-offset:2px}
+.scroll{overflow-x:auto}p{margin:0 0 10px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--band);color:#fff;padding-block:18px 16px}
+header h1{font-size:clamp(22px,3.2vw,32px)}.htop{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;justify-content:space-between;margin-bottom:12px}.tools{display:flex;flex-wrap:wrap;gap:8px}#toKnit{background:var(--now);color:#2a1019;border-color:var(--now)}
+@media(max-width:600px){header .ctl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}header .ctl select{width:100%}.tools button{padding:4px 10px;font-size:15px}}
+#kbar{display:none;background:var(--band);color:#fff;padding:8px max(12px,2vw);gap:10px;align-items:center}#kbar b{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#kbar button{min-width:48px}
+.kn{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}.kn>header,.kn>main{display:none}.kn>#kbar{display:flex}.kn>#chartbox{flex:1;min-height:0;height:auto!important}
+.kn .now .in{grid-template-columns:minmax(90px,1fr) minmax(0,3fr) minmax(130px,1.4fr)}.kn .now button{min-height:68px;font-size:19px}.kn #next{background:#2a1019;color:#fff}.kn .now b{font-size:21px}.kn #runs{font-size:18px;max-height:5.2em}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:end}.ctl label{display:grid;gap:3px;font-size:14px}
+#chartbox{position:relative;height:54vh;touch-action:pan-x pan-y;overflow:auto;background:light-dark(#f3dfe6,#2a141c);overscroll-behavior:contain}
+#cv{position:sticky;left:0;top:0;display:block}
+.now{background:var(--now);color:#2a1019;padding-block:12px}
+.now .in{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center}
+.now button{background:#fff;color:#2a1019;border-color:#2a1019;min-width:60px}
+.now b{font-size:19px}@media(max-width:600px){.now .in{grid-template-columns:1fr 1fr}.now .in div{grid-column:1/-1;order:-1}.kn .now .in{grid-template-columns:1fr 2fr}}#runs{margin:2px 0 0;overflow-wrap:anywhere;max-height:8em;overflow:auto}
+</style>
+<header class="band"><div class="in"><div class="htop"><h1>文章パターン編み図メーカー</h1><div class="tools"><button id="toKnit">編む画面</button>
+<button id="toPrint">A4で印刷</button>
+<button id="toReal">ゲージ換算・実寸</button>
+<button id="toGrid">方眼用紙</button>
+<button id="png" hidden>画像で保存</button></div></div>
+<div class="ctl">
+<label>パターン<select id="pat"></select></label>
+<label id="sizeL">サイズ<select id="size"></select></label>
+<label>表示<select id="center"><option value="0">段の始まりを右端に</option><option value="1">段の始まりを中央に</option></select></label>
+<label>拡大<select id="cell"><option value="0">全体</option><option value="12">小</option><option value="20">中</option><option value="30">大</option><option value="x" id="cellX" hidden>自由</option></select></label>
+</div></div></header>
+<div id="kbar"><button id="k-back">閉じる</button><b id="k-name"></b><button id="k-out" aria-label="縮小">−</button><button id="k-in" aria-label="拡大">＋</button></div>
+<div id="chartbox" tabindex="0" role="img" aria-label="編み図"><canvas id="cv"></canvas><div id="sp"></div></div>
+<section class="now band" aria-live="polite"><div class="in"><button id="prev">前の段</button><div><b id="rowT"></b><p id="runs"></p></div><button id="next">次の段</button></div></section>
+<style>
+main{padding-block:28px 40px}.two{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:32px}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
+textarea{width:100%;height:380px;font:16px/1.6 ui-monospace,Menlo,monospace;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--soft);color:var(--ink);resize:vertical}
+#leg{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px 16px;padding:0;margin:0 0 26px;list-style:none}#leg li{display:flex;gap:10px;align-items:center;font-size:15px}#leg canvas{flex:none}
+#msg{padding:0;margin:0 0 26px;list-style:none}#msg li{padding:8px 0;border-bottom:1px solid var(--line)}#msg .bad{color:var(--key);font-weight:700}#msg button{min-height:44px;margin-left:8px;padding:2px 10px;font-size:14px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:8px;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left}tr.on{background:var(--soft);font-weight:700}
+summary{cursor:pointer;font-weight:700;padding:10px 0}dl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:6px 14px;font-size:15px;margin:0}dt{font-family:ui-monospace,Menlo,monospace}dd{margin:0}
+.sub{color:var(--sub);font-size:15px}
+</style>
+<main class="band"><div class="in two">
+<div><h2>文章パターン</h2><p class="sub">1段の指示を1行に書いてください。書き換えると編み図もすぐ変わります。「#」で始まる行は無視します。</p>
+<textarea id="txt" spellcheck="false" aria-label="文章パターン"></textarea>
+<p style="margin-top:10px"><button id="reset">最初の文章に戻す</button></p>
+<details><summary>読み取れる書き方</summary><dl>
+<dt>Cast on 72 (80, 88)</dt><dd>作り目。カッコ内はサイズ順</dd>
+<dt>Round 1: / Rounds 1-3:</dt><dd>輪編み。全段を表から見て編む</dd>
+<dt>Row 1 (RS): / Row 2:</dt><dd>往復編み。偶数段は裏の段</dd>
+<dt>Work rounds 1-2 a total of 19 times</dt><dd>段の繰り返し</dd>
+<dt>*k2, p2; rep from * to end</dt><dd>目の繰り返し。(k2, p2) x 3 も可</dd>
+<dt>k2tog, ssk, p2tog, ssp, sk2p, cdd, k3tog</dt><dd>減らし目</dd>
+<dt>yo, M1L, M1R, M1Lp, M1Rp, kfb</dt><dd>増し目</dd>
+<dt>C6F, C6B, 2/2 LC, 2/2 RC</dt><dd>交差</dd>
+<dt>k1 tbl, sl1</dt><dd>ねじり目、すべり目</dd>
+<dt>pm, sm, k to next marker, k to BOR</dt><dd>マーカーと段の始まり</dd>
+<dt>turn, k to 3 sts past previous turn</dt><dd>引き返し編み</dd>
+<dt>Should have 200 stitches</dt><dd>目数の検算</dd></dl></details></div>
+<div><h2>目数チェック</h2><ul id="msg"></ul>
+<h2>この編み図の記号</h2><ul id="leg"></ul>
+<div id="cmp"><h2>サイズごとの目数</h2><table><thead id="th"></thead><tbody id="tb"></tbody></table></div>
+<div id="memo"><h2 style="margin-top:26px">図にしなかった指示</h2><ul id="mm"></ul></div></div>
+</div></main>
+<style>
+#pv{display:none}.pr #pv{display:block}.pr>header,.pr>#chartbox,.pr>.now,.pr>main{display:none}
+.ptop{background:var(--band);color:#fff;padding-block:14px 16px}.ptop h1{font-size:26px;margin:10px 0 2px}.ptop p{margin:0 0 12px}
+.ptop input[type=number]{font:inherit;width:84px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:6px 10px}
+.pbar{position:sticky;top:0;z-index:2;background:var(--now);color:#2a1019;padding-block:10px}.pbar .in{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center}.pbar button{background:#2a1019;color:#fff;border:0}.pbar b{font-size:19px}#p-note{margin:0;flex:1 1 260px;font-size:15px}
+#gridp{padding-block:20px 6px}#gridp input[type=number]{font-family:inherit;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:6px 10px}#real{padding-block:20px 24px}.gz{display:flex;flex-wrap:wrap;gap:14px}.gz fieldset{border:2px solid var(--line);border-radius:12px;padding:8px 16px 14px;margin:0;display:flex;gap:16px}.gz .my{border-color:var(--key)}.gz legend{font-weight:700;padding:0 6px}.gz label{font-size:18px;display:flex;align-items:center;gap:6px}.gz input{width:92px;font-size:22px;font-weight:700}
+#real input[type=number]{font-family:inherit;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:6px 10px}.gc input{font-size:16px;width:120px}
+.gc{margin:14px 0 22px}.gp{display:flex;flex-wrap:wrap;gap:4px 22px;margin-bottom:20px}.gp label{display:flex;gap:9px;align-items:center;min-height:44px}.gp input{width:22px;height:22px;accent-color:#a8174a}
+#g-tab td,#g-tab th{white-space:nowrap}#g-tab td:nth-child(3){color:var(--key);font-weight:700}#g-text{margin-top:18px;grid-template-columns:minmax(0,1fr) minmax(0,3fr)}#g-text dt{font:inherit;font-weight:700}#g-text dd{overflow-wrap:anywhere}#g-warn{color:var(--key);font-weight:700;margin-top:12px}
+@media(max-width:600px){#g-text{grid-template-columns:minmax(0,1fr)}#g-tab td,#g-tab th{padding:7px 5px;white-space:normal}#g-tab th{white-space:nowrap}#g-tab td:nth-child(n+4),#g-tab th:nth-child(n+4){display:none}#g-tab small{display:block!important}}#g-tab small{display:none;font-weight:400;color:var(--sub);font-size:13px}
+.desk{background:light-dark(#f3dfe6,#2a141c);padding-block:22px 48px}
+#pages{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr));gap:26px;align-items:start}
+#pages .sheet{background:#fff;box-shadow:0 2px 10px #0004}#pages canvas{display:block;width:100%;height:auto}#pages .no .sheet{opacity:.3}
+#pages label{display:flex;gap:10px;align-items:center;min-height:44px;font-size:15px}#pages input{width:22px;height:22px;accent-color:#a8174a;flex:none}
+</style>
+<div id="pv"><div class="ptop band"><div class="in"><button id="p-back">編み図に戻る</button><h1 id="p-h">A4印刷プレビュー</h1><p id="p-title"></p>
+<div class="ctl">
+<label>印刷のしかた<select id="p-mode"><option value="a4">A4に分割（記号を見やすく）</option><option value="real">実寸の方眼（ゲージに合わせる）</option><option value="grid">方眼用紙（白紙）</option></select></label>
+<label id="l-dir">用紙の向き<select id="p-dir"><option value="auto" id="p-auto" hidden>枚数が少ない向き</option><option value="l">横</option><option value="p">縦</option></select></label>
+<label class="a4">1マスの大きさ<select id="p-mm"><option value="0">1枚に収める</option><option value="3">約3mm</option><option value="4">約4mm</option><option value="5">約5mm</option><option value="6">約6mm</option><option value="8">約8mm</option></select></label>
+<label id="l-bw">色<select id="p-bw"><option value="0">カラー</option><option value="1">白黒</option></select></label>
+<label id="l-cover">表紙<select id="p-cover"><option value="1">付ける</option><option value="0">付けない</option></select></label>
+<label class="a4">始めの段<input id="p-from" type="number" min="1" inputmode="numeric"></label>
+<label class="a4">終わりの段<input id="p-to" type="number" min="1" inputmode="numeric"></label>
+</div></div></div>
+<section id="real" class="band" hidden><div class="in">
+<div class="gz"><fieldset><legend>パターンのゲージ（10cm）</legend><label><input id="g-ps" type="number" min="4" max="80" step="0.5" inputmode="decimal">目</label><label><input id="g-pr" type="number" min="4" max="99" step="0.5" inputmode="decimal">段</label></fieldset>
+<fieldset class="my"><legend>自分のゲージ（10cm）</legend><label><input id="g-ms" type="number" min="4" max="80" step="0.5" inputmode="decimal">目</label><label><input id="g-mr" type="number" min="4" max="99" step="0.5" inputmode="decimal">段</label></fieldset></div>
+<p id="g-same" class="sub"></p>
+<div class="ctl gc"><label>方眼<select id="g-grid"><option value="my">自分のゲージ（割り出し後）</option><option value="pat">パターンのゲージ（元の編み図）</option></select></label>
+<label>元の形の線<select id="g-line"><option value="1">重ねる</option><option value="0">重ねない</option></select></label>
+<label>増し目の段<select id="g-even"><option value="0">1段単位で割り出す</option><option value="1">偶数段ごとにそろえる</option></select></label>
+<label>10cm目盛りの実測（cm）<input id="g-fix" type="number" min="8" max="12" step="0.05" inputmode="decimal"></label></div>
+<h2>印刷する部分</h2><div id="g-parts" class="gp"></div>
+<h2>割り出し結果</h2><div class="scroll"><table id="g-tab"><thead><tr><th>箇所</th><th>パターン</th><th>自分のゲージ</th><th>元の寸法</th><th>割り出し後</th></tr></thead><tbody></tbody></table></div>
+<dl id="g-text"></dl><p id="g-warn"></p></div></section>
+<section id="gridp" class="band" hidden><div class="in">
+<div class="gz"><fieldset class="my"><legend>ゲージ（10cm）</legend><label><input id="q-ms" type="number" min="4" max="80" step="0.5" inputmode="decimal">目</label><label><input id="q-mr" type="number" min="4" max="99" step="0.5" inputmode="decimal">段</label></fieldset></div>
+<p id="q-info" class="sub"></p>
+<div class="ctl gc"><label>大きさ<select id="q-size"><option value="page">A4 1枚いっぱい</option><option value="set">目数と段数を指定</option></select></label>
+<label class="qs">横（目）<input id="q-n" type="number" min="1" max="400" inputmode="numeric"></label><label class="qs">縦（段）<input id="q-m" type="number" min="1" max="600" inputmode="numeric"></label>
+<label>太線<select id="q-bold"><option value="5">5目・5段ごと</option><option value="10">10目・10段ごと</option><option value="0">なし</option></select></label>
+<label>目と段の番号<select id="q-num"><option value="1">付ける</option><option value="0">付けない</option></select></label>
+<label>線の色<select id="q-col"><option value="red">赤</option><option value="blue">青</option><option value="gray">グレー</option></select></label>
+<label>10cm目盛りの実測（cm）<input id="q-fix" type="number" min="8" max="12" step="0.05" inputmode="decimal"></label></div></div></section>
+<div class="pbar band"><div class="in"><b id="p-sum"></b><button id="p-save" disabled>印刷用PDFを保存</button><p id="p-note" aria-live="polite">PDFを開き、倍率「100%」で印刷してください。</p></div></div>
+<div class="desk band"><div class="in"><ul id="pages"></ul></div></div></div>
+<script src="engine.js"></script><script src="samples.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),KEY='knit-chart-1';
+SAMPLES.own={name:'自分のパターン',text:'# ここに文章パターンを貼り付けてください\nCast on 24 stitches\nRow 1 (RS): *k2, p2; rep from * to end\nRow 2 (WS): *k2, p2; rep from * to end\nWork rows 1-2 a total of 4 times\n'};
+let st={pat:'raglan',size:0,cell:0,center:{raglan:1,yoke:1},row:{},texts:{},print:{mode:'a4',dir:'l',mm:4,bw:0,cover:1,from:0,to:0},g:{ps:16,pr:20,ms:16,mr:20,even:0,grid:'my',line:1,fix:10},q:{size:'page',n:60,m:60,bold:5,num:1,col:'red'}},R=null,timer,order=[],pos=new Map(),drawQ=0,bw=0,usedL=[];
+const NAME={k:'表目',p:'裏目',ds:'引き返しの目（DS）。次に編むとき2本を一緒に編む',m1l:'左ねじり増し目 M1L',m1r:'右ねじり増し目 M1R',m1lp:'左ねじり増し目・裏目 M1Lp',m1rp:'右ねじり増し目・裏目 M1Rp',yo:'かけ目',k2tog:'左上2目一度 k2tog',ssk:'右上2目一度 ssk',p2tog:'左上2目一度・裏目 p2tog',ssp:'右上2目一度・裏目 ssp',sk2p:'右上3目一度 sk2p',k3tog:'左上3目一度 k3tog',cdd:'中上3目一度 cdd',ktbl:'ねじり目',ptbl:'ねじり目・裏目',sl:'すべり目',kfb:'kfbで増えた目',cabf:'右上交差 CnF',cabb:'左上交差 CnB',hold:'休み目（別糸に移す）',co:'巻き増し目など（段の途中の作り目）',none:'目のない部分',un:'この段では編まない目'};
+const RUN={k:'表',p:'裏',sl:'すべり目',sm:'｜',rm:'（マーカーを外す）',pm:'（マーカーを入れる）',m1l:'M1L',m1r:'M1R',m1lp:'M1Lp',m1rp:'M1Rp',yo:'かけ目',hold:'休み目',co:'作り目',ktbl:'ねじり目'};
+const INCS='m1l m1r m1lp m1rp yo kfb co'.split(' ');
+const BASE={k2tog:1,p2tog:1,k3tog:1,ssk:-1,ssp:-1,sk2p:-1,cdd:0};
+function fill(s){if(bw)return s=='hold'?'#ccc':s=='ds'?'#ddd':'p,ptbl,ssp,p2tog'.split(',').includes(s)?'#ececec':'#fff';return s=='hold'?'#c9c2c5':s=='ds'?'#9adbe0':INCS.includes(s)?'#ffc2d3':s in BASE?'#d8d0f5':s=='cab'?'#ffe9b0':'p,ptbl,ssp,p2tog'.includes(s)&&s!='k'?'#e9dde1':'#fff'}
+function sym(g,v,x,y,c){ // マス1つ。xは左、yは上
+  const s=v.s,m=c*.18,L=(a,b,d,e)=>{g.moveTo(x+a*c,y+b*c);g.lineTo(x+d*c,y+e*c)};
+  g.strokeStyle=g.fillStyle='#2a1019';g.lineWidth=Math.max(1,c/13);g.lineCap='round';g.beginPath();
+  const purl=()=>L(.25,.9,.75,.9),loop=f=>{g.moveTo(x+(.5-.28*f)*c,y+.86*c);g.bezierCurveTo(x+(.5+.5*f)*c,y+.5*c,x+(.5+.32*f)*c,y+.12*c,x+.5*c,y+.12*c);g.bezierCurveTo(x+(.5-.32*f)*c,y+.12*c,x+(.5-.5*f)*c,y+.5*c,x+(.5+.28*f)*c,y+.86*c)};
+  if(s=='k')L(.5,.2,.5,.8);else if(s=='p')L(.2,.5,.8,.5);
+  else if(s=='yo')g.arc(x+c/2,y+c/2,c*.28,0,7);
+  else if(s=='ktbl'||s=='ptbl'){loop(1);if(s=='ptbl')purl()}
+  else if(/^m1/.test(s)){loop(1);const l=s[2]=='l';l?L(.14,.2,.14,.8):L(.86,.2,.86,.8);if(s[3])purl()}
+  else if(s=='k2tog'||s=='p2tog'||s=='k3tog'){L(.8,.15,.2,.8);L(.5,.48,.8,.8);if(s=='k3tog')L(.5,.48,.5,.82);if(s[0]=='p')purl()}
+  else if(s=='ssk'||s=='ssp'||s=='sk2p'){L(.2,.15,.8,.8);L(.5,.48,.2,.8);if(s=='sk2p')L(.5,.48,.5,.82);if(s=='ssp')purl()}
+  else if(s=='cdd'){L(.5,.15,.5,.85);L(.5,.4,.2,.8);L(.5,.4,.8,.8)}
+  else if(s=='sl'){L(.25,.2,.5,.8);L(.5,.8,.75,.2)}
+  else if(s=='kfb'){L(.5,.2,.5,.8);L(.5,.5,.8,.2)}
+  else if(s=='ds'){L(.35,.2,.35,.8);L(.65,.2,.65,.8)}
+  else if(s=='co'){g.moveTo(x+.2*c,y+.7*c);g.arc(x+.5*c,y+.7*c,.3*c,Math.PI,0)}
+  else if(s=='hold')L(.3,.5,.7,.5);
+  g.stroke();
+}
+function cable(g,x,y,w,c,f){const h=w/2;g.strokeStyle='#2a1019';g.lineWidth=Math.max(1.2,c/12);const n=Math.round(w/c),a=Math.ceil(n/2);
+  const li=(x1,x2,cut)=>{const p=(t)=>[x+x1+(x2-x1)*t,y+c*(.85-.7*t)];g.beginPath();if(cut){g.moveTo(...p(0));g.lineTo(...p(.34));g.moveTo(...p(.66));g.lineTo(...p(1))}else{g.moveTo(...p(0));g.lineTo(...p(1))}g.stroke()};
+  for(let i=0;i<a;i++){const o=(i+.5)*c;li(o,h+o,f=='f');li(h+o,o,f!='f')}}
+function setOrder(){order=R.cols.slice();if(st.center[st.pat]&&R.castOn){const k=order.indexOf(Math.floor(R.castOn/2));order=order.slice(k).concat(order.slice(0,k))}pos=new Map(order.map((c,i)=>[c,i]))}
+const GUT=74,TOP=8;
+function cellSize(){const b=$('chartbox');return st.cell||Math.max(2,Math.min(30,(b.clientWidth-GUT)/Math.max(1,order.length),(maxH()-28)/Math.max(1,R.rows.length)*1.6))}
+const knit=()=>document.body.classList.contains('kn');
+// 編み図に使える高さ。画面の大きさに合わせる
+function maxH(){return knit()?$('chartbox').clientHeight:innerWidth<700?Math.max(260,innerHeight*.54):Math.max(300,innerHeight-document.querySelector('header').offsetHeight-92)}
+function fitBox(){const b=$('chartbox');if(knit()||!b.clientWidth)return;const m=maxH(),h=TOP+R.rows.length*cellSize()+28;b.style.height=Math.round(Math.min(m,Math.max(160,h)))+'px'}
+// 指の位置を動かさずに拡大・縮小する
+function zoomTo(n,px,py){const b=$('chartbox'),pad=c=>[Math.max(0,(b.clientWidth-order.length*c-GUT)/2),Math.max(0,(b.clientHeight-TOP-R.rows.length*c-12)/2)],c=cellSize(),a=pad(c),u=(b.scrollLeft+px-a[0])/c,v=(b.scrollTop+py-a[1]-TOP)/c;
+  st.cell=Math.max(3,Math.min(56,n));draw();const c2=cellSize(),z=pad(c2);b.scrollLeft=u*c2+z[0]-px;b.scrollTop=v*c2+z[1]+TOP-py;showCell();redraw();clearTimeout(zoomTo.t);zoomTo.t=setTimeout(save,400)}
+function showCell(){const v=String(st.cell),k=['0','12','20','30'].includes(v);$('cellX').hidden=k;$('cell').value=k?v:'x'}
+// 編み図本体。ox,oyは表示の左上、W,Hは表示の大きさ
+function paint(g,c,ox,oy,W,H,cur,o={}){bw=o.bw||0;try{paint1(g,c,ox,oy,W,H,cur,o)}finally{bw=0}}
+function paint1(g,c,ox,oy,W,H,cur,o){
+  const n=order.length,m=R.rows.length,full=n*c;g.fillStyle='#fff';
+  const r0=Math.max(0,m-1-Math.floor((oy+H-TOP)/c)),r1=Math.min(m-1,m-1-Math.floor((oy-TOP)/c));
+  const X=i=>(n-1-i)*c-ox;
+  for(let r=r0;r<=r1;r++){const w=R.rows[r],y=TOP+(m-1-r)*c-oy,cabs=new Map();
+    for(let i=0;i<n;i++){const x=X(i);if(x>W||x<-c)continue;const id=order[i],v=w.cells.get(id);
+      if(!v&&!w.live.has(id)){g.fillStyle=bw?'#c4c4c4':'#b9a6ad';g.fillRect(x,y,c,c);continue}
+      g.fillStyle=v?fill(v.s):bw?'#fff':'#efe9eb';g.fillRect(x,y,c,c);
+      if(c>=7){g.strokeStyle='#cbb3bc';g.lineWidth=.6;g.strokeRect(x,y,c,c)}
+      if(!v){if(c>=9){g.fillStyle='#8d767f';g.beginPath();g.arc(x+c/2,y+c/2,c*.07,0,7);g.fill()}continue}
+      if(c>=9&&v.s!='cab')sym(g,v,x,y,c);
+    }
+    for(let i=0;i<n;i++){const v=w.cells.get(order[i]);if(v&&v.s=='cab'&&v.j==0&&c>=5){const x=X(i+v.n-1);if(x<=W&&x+c*v.n>=0){g.strokeStyle='#cbb3bc';g.fillStyle=fill('cab');g.fillRect(x,y,c*v.n,c);g.strokeRect(x,y,c*v.n,c);cable(g,x,y,c*v.n,c,v.f)}}}
+    g.strokeStyle=bw?'#000':'#a8174a';g.lineWidth=Math.max(1,c/9);g.beginPath();for(const id of w.marks){const x=X(pos.get(id))+c;g.moveTo(x,y);g.lineTo(x,y+c)}g.stroke();
+  }
+  if(st.center[st.pat]&&R.cols.length){const x=X(pos.get(R.cols[0]))+c;g.strokeStyle='#0a7f88';g.lineWidth=2;g.beginPath();g.moveTo(x,TOP-oy);g.lineTo(x,TOP+m*c-oy);g.stroke()}
+  if(cur!=null&&R.rows[cur]){const y=TOP+(m-1-cur)*c-oy;g.strokeStyle='#e39a00';g.lineWidth=3;g.strokeRect(-ox,y,full,c)}
+  if(o.print)return;
+  // 段番号
+  const gx=Math.min(W-GUT,full-ox);g.fillStyle='#a8174a';g.fillRect(gx,0,GUT,H);g.textBaseline='middle';g.textAlign='left';const fs=Math.min(14,Math.max(11,c*.8));g.font=fs+'px sans-serif';const step=[1,2,5,10,20,50].find(k=>k*c>=fs+1)||50;
+  for(let r=r0;r<=r1;r++){const y=TOP+(m-1-r)*c-oy+c/2;if(r==cur){g.fillStyle='#ffc629';g.fillRect(gx,y-Math.max(c,18)/2,GUT,Math.max(c,18))}
+    else if((r+1)%step&&r)continue;else if(cur!=null&&Math.abs(r-cur)*c<17)continue;
+    g.fillStyle=r==cur?'#2a1019':'#fff';g.fillText((R.rows[r].ws?'→ ':'← ')+(r+1)+'段',gx+8,y)}
+}
+function draw(){drawQ=0;fitBox();const b=$('chartbox'),W=b.clientWidth,H=b.clientHeight,c=cellSize(),d=devicePixelRatio||1,cv=$('cv');
+  const w=order.length*c+GUT,h=TOP+R.rows.length*c+12;$('sp').style.cssText=`width:${w}px;height:${Math.max(0,h-H)}px`;
+  if(cv.width!=Math.round(W*d)||cv.height!=Math.round(H*d)){cv.width=Math.round(W*d);cv.height=Math.round(H*d);cv.style.width=W+'px';cv.style.height=H+'px'}
+  const g=cv.getContext('2d');g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,W,H);
+  const padX=Math.max(0,(W-w)/2),padY=Math.max(0,(H-h)/2);g.translate(padX,padY);paint(g,c,b.scrollLeft,b.scrollTop,Math.min(W,w),Math.min(H,h),curRow())}
+const redraw=()=>{if(!drawQ)drawQ=requestAnimationFrame(draw)};
+const curRow=()=>Math.max(0,Math.min(R.rows.length-1,st.row[st.pat]||0));
+function reveal(first){const b=$('chartbox'),c=cellSize(),r=curRow(),y=TOP+(R.rows.length-1-r)*c;draw();
+  if(first||y<b.scrollTop+20||y+c>b.scrollTop+b.clientHeight-20)b.scrollTop=y-b.clientHeight*.6;
+  if(first)b.scrollLeft=st.center[st.pat]?(order.length*c+GUT-b.clientWidth)/2:1e6;redraw()}
+function showRow(){const w=R.rows[curRow()];$('prev').disabled=!w||curRow()==0;$('next').disabled=!w||curRow()==R.rows.length-1;
+  if(!w){$('rowT').textContent='編み図にする段がまだありません';$('runs').textContent='';return}
+  $('rowT').textContent=`${curRow()+1}段目 / 全${R.rows.length}段（${w.label}${w.ws?'・裏を見て編む':''}）　編み終わり ${w.count}目`;
+  $('runs').textContent=w.runs.map(q=>{const cb=/^c(\d+)([fb])$/.exec(q.s);return cb?`C${cb[1]}${cb[2].toUpperCase()}${q.n>1?'×'+q.n:''}`:RUN[q.s]?RUN[q.s]+(/^(sm|rm|pm)$/.test(q.s)||q.n==1&&q.s.length>1?'':q.n):q.s+(q.n>1?'×'+q.n:'')}).join('、').replace(/、?｜、?/g,' ｜ ')+(w.turned?'、ここで引き返す':'')}
+function icon(g,k,s,mono){bw=mono||0;const cb=/^cab/.test(k),w=cb?s*2:s,u=s/28;g.save();g.scale(u,u);g.fillStyle=k=='none'?(bw?'#c4c4c4':'#b9a6ad'):k=='un'?(bw?'#fff':'#efe9eb'):fill(cb?'cab':k);g.fillRect(0,0,w/u,28);
+  if(cb)cable(g,0,0,56,28,k[3]);else if(k=='un'){g.fillStyle='#8d767f';g.beginPath();g.arc(14,14,2,0,7);g.fill()}else if(k!='none')sym(g,{s:k},0,0,28);g.strokeStyle=bw?'#777':'#cbb3bc';g.lineWidth=1;g.strokeRect(.5,.5,w/u-1,27);g.restore();bw=0}
+// 長方形のマス1つ（実寸方眼用）
+function cellR(g,v,x,y,w,h,mono){bw=mono||0;g.fillStyle=v.s?fill(v.s):'#fff';g.fillRect(x,y,w,h);g.strokeStyle=bw?'#888':'#b79aa5';g.lineWidth=Math.max(.6,h/40);g.strokeRect(x,y,w,h);if(v.s&&v.s!='cab'){const q=Math.min(w,h);sym(g,v,x+(w-q)/2,y+(h-q)/2,q)}bw=0}
+function cabR(g,v,x,y,w,h){g.save();g.translate(x,y);g.scale(w/h,1);cable(g,0,0,h*v.n,h,v.f);g.restore()}
+const li=(t,cl)=>{const e=document.createElement('li');e.textContent=t;if(cl)e.className=cl;return e};
+function calc(first){
+  const t=$('txt').value;let n=1;
+  try{n=Knit.sizes(t);if(st.size>=n)st.size=0;R=Knit.run(t,st.size)}catch(e){R={rows:[],cols:[],memo:[],errs:[{line:0,msg:e.message}],checks:[],castOn:0,sizes:n,final:0}}
+  setOrder();$('sizeL').hidden=n<2;$('size').replaceChildren(...Array.from({length:n},(_,i)=>{const o=new Option(`サイズ${i+1}（作り目 ${castOn(t,i)}目）`,i);return o}));$('size').value=st.size;
+  const M=$('msg');M.replaceChildren();
+  R.errs.forEach(e=>{const l=li((e.line?e.line+'行目：':'')+e.msg,'bad');if(e.line){const b=document.createElement('button');b.textContent='行を見る';b.onclick=()=>jump(e.line);l.append(b)}M.append(l)});
+  R.checks.forEach(c=>M.append(c.got==c.want?li(`${c.line}行目：${c.got}目。パターンの記載と一致`):li(`${c.line}行目：計算では${c.got}目、パターンでは${c.want}目`,'bad')));
+  if(!R.errs.length&&!R.checks.length)M.append(li(`読み取りエラーなし。編み終わり ${R.final}目`));
+  const used=new Set();let none=0,un=0;R.rows.forEach(w=>{w.cells.forEach(v=>used.add(v.s=='cab'?'cab'+v.f:v.s));order.forEach(c=>{if(!w.cells.has(c))w.live.has(c)?un=1:none=1})});if(none)used.add('none');if(un)used.add('un');
+  usedL=Object.keys(NAME).filter(k=>used.has(k));
+  $('leg').replaceChildren(...usedL.map(k=>{const l=document.createElement('li'),c=document.createElement('canvas'),s=28,wd=/^cab/.test(k)?2:1,d=2;c.width=s*wd*d;c.height=s*d;c.style.cssText=`width:${s*wd}px;height:${s}px`;const g=c.getContext('2d');g.scale(d,d);icon(g,k,s);l.append(c,NAME[k]);return l}));
+  $('cmp').hidden=n<2;
+  if(n>1){const all=Array.from({length:n},(_,i)=>{try{return Knit.run(t,i)}catch{return null}}).map(r=>r||{castOn:0,rows:[],checks:[]}),k=Math.max(...all.map(r=>r.checks.length));
+    const tr=(a,h,on)=>{const r=document.createElement('tr');a.forEach(v=>{const c=document.createElement(h?'th':'td');c.textContent=v;r.append(c)});if(on)r.className='on';return r};
+    const lb=k==2?['ヨーク後','分けた後']:Array.from({length:k},(_,i)=>'確認'+(i+1));
+    $('th').replaceChildren(tr(['サイズ','作り目','段数',...lb],1));$('tb').replaceChildren(...all.map((r,i)=>tr([i+1,r.castOn,r.rows.length,...Array.from({length:k},(_,j)=>{const c=r.checks[j];return c?c.got+(c.got==c.want?'':' ≠ '+c.want):''})],0,i==st.size)))}
+  $('memo').hidden=!R.memo.length;$('mm').replaceChildren(...R.memo.map(m=>li(m.text)));
+  showRow();reveal(first);save()}
+const castOn=(t,i)=>{const m=/cast on\s*(\d+)((?:\s*\(\s*\d[\d,\s]*\))*)/i.exec(t);if(!m)return 0;const v=[m[1],...(m[2].match(/\d+/g)||[])];return v[Math.min(i,v.length-1)]};
+function jump(l){const a=$('txt').value.split('\n'),s=a.slice(0,l-1).join('\n').length+(l>1?1:0);$('txt').focus();$('txt').setSelectionRange(s,s+a[l-1].length);$('txt').scrollTop=(l-3)*25}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch{}}
+function load(){$('pat').value=st.pat;$('txt').value=st.texts[st.pat]??SAMPLES[st.pat].text;$('center').value=st.center[st.pat]?1:0;showCell();calc(true)}
+function go(d){st.row[st.pat]=Math.max(0,Math.min(R.rows.length-1,curRow()+d));showRow();reveal();save()}
+$('pat').replaceChildren(...Object.entries(SAMPLES).map(([k,v])=>new Option(v.name,k)));
+$('pat').onchange=e=>{st.pat=e.target.value;load()};
+$('size').onchange=e=>{st.size=+e.target.value;calc(true)};
+$('center').onchange=e=>{st.center[st.pat]=+e.target.value;setOrder();reveal(true);save()};
+$('cell').onchange=e=>{if(e.target.value=='x')return;st.cell=+e.target.value;$('cellX').hidden=true;reveal(true);save()};
+$('txt').oninput=()=>{st.texts[st.pat]=$('txt').value;clearTimeout(timer);timer=setTimeout(calc,250)};
+$('reset').onclick=()=>{delete st.texts[st.pat];load()};
+$('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);
+$('chartbox').onscroll=redraw;
+$('chartbox').onclick=e=>{const b=$('chartbox'),q=b.getBoundingClientRect(),c=cellSize(),h=TOP+R.rows.length*c+12,py=Math.max(0,(b.clientHeight-h)/2),r=R.rows.length-1-Math.floor((e.clientY-q.top-py+b.scrollTop-TOP)/c);if(r>=0&&r<R.rows.length){st.row[st.pat]=r;showRow();redraw();save()}};
+$('chartbox').onkeydown=e=>{if(e.key=='ArrowUp'||e.key=='ArrowDown'){e.preventDefault();go(e.key=='ArrowUp'?1:-1)}};
+{const b=$('chartbox');let g=null;const two=e=>{const[p,q]=e.touches,r=b.getBoundingClientRect();return{d:Math.hypot(p.clientX-q.clientX,p.clientY-q.clientY),x:(p.clientX+q.clientX)/2-r.left,y:(p.clientY+q.clientY)/2-r.top}};
+b.addEventListener('touchstart',e=>{if(e.touches.length==2){e.preventDefault();g={...two(e),c:cellSize()}}},{passive:false});
+b.addEventListener('touchmove',e=>{if(e.touches.length==2&&g){e.preventDefault();const t=two(e);b.scrollLeft-=t.x-g.x;b.scrollTop-=t.y-g.y;g.x=t.x;g.y=t.y;zoomTo(g.c*t.d/g.d,t.x,t.y)}},{passive:false});
+b.addEventListener('touchend',e=>{if(e.touches.length<2)g=null});b.addEventListener('gesturestart',e=>e.preventDefault());
+b.addEventListener('wheel',e=>{if(!e.ctrlKey)return;e.preventDefault();const r=b.getBoundingClientRect();zoomTo(cellSize()*Math.exp(-e.deltaY*.01),e.clientX-r.left,e.clientY-r.top)},{passive:false});
+const mid=k=>{const c=cellSize(),y=TOP+(R.rows.length-.5-curRow())*c-b.scrollTop;zoomTo(c*k,b.clientWidth/2,y>0&&y<b.clientHeight?y:b.clientHeight/2);reveal()};$('k-in').onclick=()=>mid(1.25);$('k-out').onclick=()=>mid(.8)}
+let lock=null;
+function knitRoute(){const on=location.hash=='#knit',was=knit();document.body.classList.toggle('kn',on);
+  if(on){$('k-name').textContent=SAMPLES[st.pat].name+(R.sizes>1?`　サイズ${st.size+1}`:'');if(cellSize()<16){st.cell=24;showCell()}reveal(true);try{navigator.wakeLock?.request('screen').then(l=>{if(knit())lock=l;else l.release()}).catch(()=>{})}catch{}}
+  else if(was){lock?.release?.().catch(()=>{});lock=null;reveal(true)}}
+$('toKnit').onclick=()=>{location.hash='knit';knitRoute()};$('k-back').onclick=()=>{location.hash='chart';knitRoute()};
+addEventListener('hashchange',knitRoute);addEventListener('resize',()=>R&&redraw());
+const ro=new ResizeObserver(()=>R&&redraw());ro.observe($('chartbox'));
+const start=d=>{let s=d&&d.pat?d:null;if(!s)try{s=JSON.parse(localStorage.getItem(KEY))}catch{}if(s?.pat)st={...st,...s,pat:SAMPLES[s.pat]?s.pat:st.pat,center:{...st.center,...s.center},print:{...st.print,...s.print},g:{...st.g,...s.g},q:{...st.q,...s.q}};load();PR.ready?.();knitRoute()};
+globalThis.PR={get st(){return st},R:()=>R,order:()=>order,used:()=>usedL,name:()=>SAMPLES[st.pat].name,paint,icon,cellR,cabR,NAME,TOP,save,redraw};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>st);hot?.ready?hot.ready(start):start(hot?.data??{});
+window.claude?.use?.('downloads').then(dl=>{if(!dl)return;$('png').hidden=false;$('png').onclick=()=>{
+  const c=Math.min(20,Math.floor((8000-GUT)/Math.max(1,order.length))),v=document.createElement('canvas');v.width=order.length*c+GUT;v.height=TOP*2+R.rows.length*c;const g=v.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,v.width,v.height);paint(g,c,0,0,v.width,v.height,null);
+  v.toBlob(async b=>{try{await dl.save({filename:'chart-size'+(st.size+1)+'.png',data:b})}catch{}})}}).catch(()=>{});
+}
+</script><script src="real.js"></script><script src="print.js"></script></body></html>
